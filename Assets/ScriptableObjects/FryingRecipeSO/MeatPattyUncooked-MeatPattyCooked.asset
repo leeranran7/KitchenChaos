@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   input: {fileID: 11400000, guid: fcf205f4da80ec641bdcd238e70edb21, type: 2}
   output: {fileID: 11400000, guid: 2b6d079583110b446851fc92676a1924, type: 2}
-  fryingTimerMax: 3
+  fryingTimerMax: 6

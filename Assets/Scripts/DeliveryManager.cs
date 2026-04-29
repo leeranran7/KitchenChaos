@@ -1,17 +1,25 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class DeliveryManager : MonoBehaviour
 {
+    public event EventHandler OnRecipeSpawned;    
+    public event EventHandler OnRecipeCompleted;
+    public event EventHandler OnRecipeFailed;
+    public event EventHandler OnRecipeSuccess;
+
     public static DeliveryManager Instance { get; private set; }
 
     [SerializeField] RecipeListSO recipeListSO;
+
     private List<RecipeSO> waitingRecipeSOList;
     private float spawnRecipeTimer;
     private float spawnRecipeTimerMax = 4f;
     private int spawnRecipe;
     private int spawnRecipeMax = 4;
+    private int successfulRecipesAmount;
 
     private void Awake()
     {
@@ -27,11 +35,12 @@ public class DeliveryManager : MonoBehaviour
             spawnRecipeTimer = spawnRecipeTimerMax;
             spawnRecipe++;
 
-            if (waitingRecipeSOList.Count < spawnRecipeMax )
+            if (GameManager.Instance.isGamePlaying() && waitingRecipeSOList.Count < spawnRecipeMax )
             {
-                RecipeSO waitingRecipeSO = recipeListSO.recipeSOList[Random.Range(0, recipeListSO.recipeSOList.Count)];
-                Debug.Log(waitingRecipeSO);
-                waitingRecipeSOList.Add(waitingRecipeSO); 
+                RecipeSO waitingRecipeSO = recipeListSO.recipeSOList[UnityEngine.Random.Range(0, recipeListSO.recipeSOList.Count)];
+
+                waitingRecipeSOList.Add(waitingRecipeSO);
+                OnRecipeSpawned?.Invoke(this, EventArgs.Empty);
             }
         } 
     }
@@ -62,12 +71,24 @@ public class DeliveryManager : MonoBehaviour
                 }
                 if (plateContentsMatchRecipe)
                 {
+                    successfulRecipesAmount++;
+
                     waitingRecipeSOList.RemoveAt(i);
-                    Debug.Log("出餐成功!");
+                    OnRecipeCompleted?.Invoke(this, EventArgs.Empty);
+                    OnRecipeSuccess?.Invoke(this, EventArgs.Empty);
                     return;
                 }
             }
         }
-        Debug.Log("出餐尚未成功");
+        OnRecipeFailed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public List<RecipeSO> GetWaitingRecipeSOList()
+    {
+        return waitingRecipeSOList;
+    }
+    public int GetSuccessfulRecipesAmount()
+    {
+        return successfulRecipesAmount;
     }
 }

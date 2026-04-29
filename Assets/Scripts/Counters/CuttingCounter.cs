@@ -5,6 +5,13 @@ using UnityEngine;
 
 public class CuttingCounter : BaseCounter, IHasProgress
 {
+    public static event EventHandler OnAnyCut;
+
+    new public static void ResetStaticData()
+    {
+        OnAnyCut = null;
+    }
+
     public event EventHandler<IHasProgress.OnProgressChangedEventArgs> OnProgressChanged;
 
     public event EventHandler Oncut;
@@ -69,6 +76,7 @@ public class CuttingCounter : BaseCounter, IHasProgress
             });
 
             Oncut?.Invoke(this, EventArgs.Empty);
+            OnAnyCut?.Invoke(this, EventArgs.Empty);
 
             if (cuttingProgress >= cuttingRecipeSO.cuttingProgressMax) { 
             KitchenObjectSO outkitchenObjectSO = GetOutputForInput(GetKitchenObject().GetKitchenObjectSO());

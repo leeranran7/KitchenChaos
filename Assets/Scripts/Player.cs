@@ -7,6 +7,7 @@ using UnityEngine;
 public class Player : MonoBehaviour, IKitchenObjectParent
 {
     public static Player Instance { get; private set; }
+    public event EventHandler OnPickedSometing;
     public event EventHandler<OnSeletedCounterChangedEventArgs> OnSeletedCounterChanged;
     public class OnSeletedCounterChangedEventArgs : EventArgs
     {
@@ -41,6 +42,8 @@ public class Player : MonoBehaviour, IKitchenObjectParent
 
     private void GameInput_OnInteractAlternateAction(object sender, EventArgs e)
     {
+        if (!GameManager.Instance.isGamePlaying()) return;
+
         if (seletedCounter != null)
         {
             seletedCounter.InteractAlternate(this);
@@ -49,7 +52,9 @@ public class Player : MonoBehaviour, IKitchenObjectParent
 
     private void GameInput_OnInteractAction(object sender, System.EventArgs e)
     {
-        if(seletedCounter != null)
+        if (!GameManager.Instance.isGamePlaying()) return;
+
+        if (seletedCounter != null)
         {
             seletedCounter.Interact(this);
         }
@@ -144,6 +149,11 @@ public class Player : MonoBehaviour, IKitchenObjectParent
     public void SetKitchenObject(KitchenObject kitchenObject)
     {
         this.kitchenObject = kitchenObject;
+        if (kitchenObject != null)
+        {
+            OnPickedSometing?.Invoke(this, EventArgs.Empty);
+        }
+
     }
     public KitchenObject GetKitchenObject()
     {

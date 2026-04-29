@@ -19,7 +19,7 @@ public class PlateCounter : BaseCounter
         if (spawnPlateTimer > spawnPlateTimerMax)
         {
             spawnPlateTimer = 0f;
-            if (spawnPlateAmount < spawnPlateAmountMax)
+            if (GameManager.Instance.isGamePlaying() && spawnPlateAmount < spawnPlateAmountMax)
             {
                 spawnPlateAmount++;
                 OnPlateSpawned?.Invoke(this, EventArgs.Empty);
